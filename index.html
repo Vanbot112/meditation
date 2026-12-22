@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <title>Meditation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg: #0a0a0a;
+            --text: #e8e4df;
+            --text-dim: #6b6560;
+            --accent: #c4b5a4;
+        }
+        
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+        
+        body {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            background: var(--bg);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 2rem;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        
+        .container {
+            max-width: 420px;
+            width: 100%;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        
+        .container.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .container.fading {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        
+        .phase-label {
+            font-size: 0.75rem;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 2rem;
+        }
+        
+        .main-text {
+            font-size: 1.5rem;
+            font-weight: 300;
+            line-height: 1.7;
+            margin-bottom: 2rem;
+        }
+        
+        .main-text em {
+            font-style: italic;
+            color: var(--accent);
+        }
+        
+        .sub-text {
+            font-size: 1rem;
+            font-weight: 300;
+            color: var(--text-dim);
+            line-height: 1.8;
+            font-style: italic;
+        }
+        
+        .timer {
+            font-size: 0.875rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            margin-top: 3rem;
+        }
+        
+        .progress-ring {
+            position: fixed;
+            bottom: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+        }
+        
+        .progress-ring circle {
+            fill: none;
+            stroke-width: 1;
+        }
+        
+        .progress-ring .bg {
+            stroke: #1a1a1a;
+        }
+        
+        .progress-ring .progress {
+            stroke: var(--text-dim);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+        
+        .tap-hint {
+            position: fixed;
+            bottom: 5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.75rem;
+            letter-spacing: 0.2em;
+            color: var(--text-dim);
+            opacity: 0.5;
+        }
+        
+        .mute-btn {
+            position: fixed;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 44px;
+            height: 44px;
+            background: transparent;
+            border: 1px solid var(--text-dim);
+            border-radius: 50%;
+            color: var(--text-dim);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: opacity 0.3s ease, border-color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        .mute-btn:hover {
+            border-color: var(--text);
+            color: var(--text);
+        }
+        
+        .mute-btn svg {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .mute-btn.muted {
+            opacity: 0.4;
+        }
+        
+        .start-screen .main-text {
+            font-size: 1.75rem;
+        }
+
+        .mode-selection {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: 1px solid var(--text-dim);
+            color: var(--text);
+            padding: 1.25rem 2rem;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.25rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: border-color 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .mode-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 1.5rem;
+            left: 1.5rem;
+            background: transparent;
+            border: 1px solid var(--text-dim);
+            color: var(--text-dim);
+            padding: 0.5rem 1rem;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 0.875rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: border-color 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+            display: none;
+        }
+
+        .back-btn:hover {
+            border-color: var(--text);
+            color: var(--text);
+        }
+
+        .body-part {
+            display: block;
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+        }
+
+        .mantra {
+            display: block;
+            font-size: 1.75rem;
+            font-style: italic;
+            color: var(--accent);
+            margin: 1.5rem 0;
+        }
+
+        .affirmation-text {
+            font-size: 1.75rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--accent);
+            font-style: italic;
+        }
+
+        .action-text {
+            font-size: 1.75rem;
+            font-weight: 300;
+            line-height: 1.8;
+            color: var(--accent);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 3rem;
+            justify-content: center;
+        }
+
+        .action-btn {
+            background: transparent;
+            border: 1px solid var(--text-dim);
+            color: var(--text);
+            padding: 0.75rem 1.5rem;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1rem;
+            font-weight: 300;
+            cursor: pointer;
+            transition: border-color 0.3s ease, color 0.3s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .action-btn:hover {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .action-btn.primary {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .action-btn.primary:hover {
+            background: var(--accent);
+            color: var(--bg);
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 1.5rem;
+            }
+            
+            .main-text {
+                font-size: 1.35rem;
+            }
+            
+            .body-part {
+                font-size: 1.75rem;
+            }
+            
+            .mantra {
+                font-size: 1.5rem;
+            }
+
+            .affirmation-text {
+                font-size: 1.5rem;
+            }
+
+            .mode-btn {
+                font-size: 1.15rem;
+                padding: 1rem 1.5rem;
+            }
+
+            .action-text {
+                font-size: 1.5rem;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+                gap: 0.75rem;
+            }
+
+            .action-btn {
+                font-size: 0.95rem;
+                padding: 0.65rem 1.25rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="back-btn" id="backBtn">← Back</button>
+
+    <div class="container visible" id="content">
+        <div class="phase-label"></div>
+        <div class="main-text">Choose your practice</div>
+        <div class="sub-text"></div>
+        <div class="timer"></div>
+    </div>
+    
+    <svg class="progress-ring" style="display: none;">
+        <circle class="bg" cx="20" cy="20" r="18"/>
+        <circle class="progress" cx="20" cy="20" r="18"/>
+    </svg>
+    
+    <div class="tap-hint" id="tapHint" style="display: none;">tap to continue</div>
+    
+    <button class="mute-btn" id="muteBtn" aria-label="Toggle sound">
+        <svg class="sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+        </svg>
+        <svg class="sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="display: none;">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+        </svg>
+    </button>
+
+    <script>
+        // Mode state
+        let currentMode = null; // null = mode selection, 'meditation', or 'affirmations'
+
+        // Affirmations list
+        const affirmations = [
+            "I am lucky, and good things come to me.",
+            "I'm focused and choose to act.",
+            "I do the tough thing.",
+            "I trust myself to figure things out.",
+            "I follow through.",
+            "I can handle discomfort.",
+            "I make good decisions under pressure.",
+            "I don't need to feel ready to begin.",
+            "I choose progress over perfection.",
+            "I control what I can control.",
+            "I am becoming more disciplined every day.",
+            "I keep promises to myself.",
+            "I deserve the success I'm working toward.",
+            "Opportunities find me because I put myself in position for them.",
+            "I notice what's going right.",
+            "I expect things to work out, and I'm prepared when they don't.",
+            "I am calm, capable, and hard to shake.",
+            "I can be uncomfortable without being afraid.",
+            "My actions today make tomorrow easier.",
+            "I build momentum by doing the next right thing.",
+            "I trust myself to figure it out.",
+            "My body and mind are powerful allies.",
+            "My body supports the life I want to build.",
+            "My brain is capable of solving hard problems.",
+            "I am becoming stronger, sharper, and more capable.",
+            "I am capable of more than I realize.",
+            "My attention is mine. Technology works for me.",
+            "I pick up my phone on purpose, not out of habit.",
+            "I can be unreachable and still be okay."
+        ];
+
+        let selectedAffirmations = [];
+        let currentAffirmationIndex = 0;
+
+        // Actions list with categories
+        const actions = [
+            // BODY
+            { category: "BODY", text: "Take a 15-minute walk" },
+            { category: "BODY", text: "Do 10 minutes of hip mobility" },
+            { category: "BODY", text: "Do 10–20 minutes of kettlebells or bands" },
+            { category: "BODY", text: "Stretch your hamstrings, hips, or shoulders" },
+            { category: "BODY", text: "Hit 20 golf balls with one specific drill" },
+            { category: "BODY", text: "Go outside for 10 minutes" },
+            { category: "BODY", text: "Make a protein-forward meal" },
+            { category: "BODY", text: "Prep tomorrow's breakfast or lunch" },
+            { category: "BODY", text: "Go to bed right now" },
+
+            // MIND
+            { category: "MIND", text: "Do a 10-minute facial relaxation meditation" },
+            { category: "MIND", text: "Read 10 pages of a book" },
+            { category: "MIND", text: "Sit outside without your phone for 10 minutes" },
+            { category: "MIND", text: "Journal 3 wins from today" },
+            { category: "MIND", text: "Write down what's occupying your head" },
+            { category: "MIND", text: "Do absolutely nothing for 10 minutes" },
+            { category: "MIND", text: "Review your affirmations" },
+
+            // LIFE
+            { category: "LIFE", text: "Clean one messy surface" },
+            { category: "LIFE", text: "Put away 10 things" },
+            { category: "LIFE", text: "Handle one task you've been avoiding" },
+            { category: "LIFE", text: "Reply to one email you've been carrying" },
+            { category: "LIFE", text: "Fix one small broken thing" },
+            { category: "LIFE", text: "Organize one drawer or shelf" },
+            { category: "LIFE", text: "Prep clothes or gym stuff for tomorrow" },
+            { category: "LIFE", text: "Text someone you care about" },
+            { category: "LIFE", text: "Do something thoughtful for your girlfriend" },
+            { category: "LIFE", text: "Spend 15 minutes improving one room" },
+
+            // GROWTH
+            { category: "GROWTH", text: "Play guitar for 15 minutes" },
+            { category: "GROWTH", text: "Practice Spanish for 10 minutes" },
+            { category: "GROWTH", text: "Read one article about something you're curious about" },
+            { category: "GROWTH", text: "Design or sketch something that interests you" },
+            { category: "GROWTH", text: "Work on a personal project for 20 minutes" },
+            { category: "GROWTH", text: "Write for 10 minutes" }
+        ];
+
+        let currentAction = null;
+        let actionCompleted = false;
+
+        // Audio for gentle bell sounds - using Audio element for iOS compatibility
+        let bellAudio = null;
+        let isMuted = false;
+
+        const muteBtn = document.getElementById('muteBtn');
+        const soundOnIcon = muteBtn.querySelector('.sound-on');
+        const soundOffIcon = muteBtn.querySelector('.sound-off');
+        const backBtn = document.getElementById('backBtn');
+        
+        muteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isMuted = !isMuted;
+            muteBtn.classList.toggle('muted', isMuted);
+            soundOnIcon.style.display = isMuted ? 'none' : 'block';
+            soundOffIcon.style.display = isMuted ? 'block' : 'none';
+        });
+        
+        function initAudio() {
+            if (!bellAudio) {
+                // Create audio element with a gentle bell tone (base64 encoded)
+                bellAudio = new Audio();
+                bellAudio.src = createBellTone();
+                // Critical for iOS: load the audio on user interaction
+                bellAudio.load();
+                // Play and immediately pause to fully unlock on iOS
+                bellAudio.play().then(() => {
+                    bellAudio.pause();
+                    bellAudio.currentTime = 0;
+                }).catch(() => {});
+            }
+        }
+        
+        function createBellTone() {
+            // Generate a gentle bell tone programmatically as a WAV
+            const sampleRate = 44100;
+            const duration = 2.5;
+            const numSamples = sampleRate * duration;
+            
+            // WAV header
+            const buffer = new ArrayBuffer(44 + numSamples * 2);
+            const view = new DataView(buffer);
+            
+            // "RIFF" chunk descriptor
+            writeString(view, 0, 'RIFF');
+            view.setUint32(4, 36 + numSamples * 2, true);
+            writeString(view, 8, 'WAVE');
+            
+            // "fmt " sub-chunk
+            writeString(view, 12, 'fmt ');
+            view.setUint32(16, 16, true); // Subchunk1Size
+            view.setUint16(20, 1, true); // AudioFormat (PCM)
+            view.setUint16(22, 1, true); // NumChannels
+            view.setUint32(24, sampleRate, true); // SampleRate
+            view.setUint32(28, sampleRate * 2, true); // ByteRate
+            view.setUint16(32, 2, true); // BlockAlign
+            view.setUint16(34, 16, true); // BitsPerSample
+            
+            // "data" sub-chunk
+            writeString(view, 36, 'data');
+            view.setUint32(40, numSamples * 2, true);
+            
+            // Generate bell tone samples
+            const freq = 528;
+            for (let i = 0; i < numSamples; i++) {
+                const t = i / sampleRate;
+                // Bell envelope: quick attack, long decay
+                const envelope = Math.exp(-t * 2);
+                // Fundamental + harmonics for bell-like timbre
+                const sample = envelope * (
+                    0.6 * Math.sin(2 * Math.PI * freq * t) +
+                    0.25 * Math.sin(2 * Math.PI * freq * 2 * t) +
+                    0.15 * Math.sin(2 * Math.PI * freq * 3 * t)
+                );
+                // Convert to 16-bit PCM
+                const pcm = Math.max(-1, Math.min(1, sample)) * 0.3 * 32767;
+                view.setInt16(44 + i * 2, pcm, true);
+            }
+            
+            function writeString(view, offset, string) {
+                for (let i = 0; i < string.length; i++) {
+                    view.setUint8(offset + i, string.charCodeAt(i));
+                }
+            }
+            
+            // Convert to base64 data URL
+            const bytes = new Uint8Array(buffer);
+            let binary = '';
+            for (let i = 0; i < bytes.byteLength; i++) {
+                binary += String.fromCharCode(bytes[i]);
+            }
+            return 'data:audio/wav;base64,' + btoa(binary);
+        }
+        
+        function playBell() {
+            if (!bellAudio || isMuted) return;
+            
+            // Reset and play
+            bellAudio.currentTime = 0;
+            bellAudio.play().catch(() => {});
+        }
+        
+        // Screen wake lock
+        let wakeLock = null;
+        
+        async function requestWakeLock() {
+            try {
+                if ('wakeLock' in navigator) {
+                    wakeLock = await navigator.wakeLock.request('screen');
+                }
+            } catch (err) {
+                console.log('Wake lock not available');
+            }
+        }
+        
+        async function releaseWakeLock() {
+            if (wakeLock) {
+                await wakeLock.release();
+                wakeLock = null;
+            }
+        }
+        
+        // State
+        let currentPhase = -1;
+        let timer = null;
+        let timeRemaining = 0;
+        let phaseDuration = 0;
+        let tensionScanIndex = 0;
+        let canTapToContinue = false;
+        
+        const content = document.getElementById('content');
+        const tapHint = document.getElementById('tapHint');
+        const progressRing = document.querySelector('.progress-ring');
+        const progressCircle = document.querySelector('.progress-ring .progress');
+        
+        const circumference = 2 * Math.PI * 18;
+        progressCircle.style.strokeDasharray = circumference;
+        
+        const tensionScanParts = [
+            'Forehead',
+            'Eyes',
+            'Jaw',
+            'Lips',
+            'Tongue',
+            'Neck',
+            'Tops of shoulders'
+        ];
+        
+        const phases = [
+            {
+                label: 'Set the container',
+                duration: 30,
+                render: () => ({
+                    main: `Sit. Don't optimize posture.<br><br>Say internally, once:<br><br><em>"For the next 10 minutes, nothing is required of me."</em>`,
+                    sub: 'That sentence matters. It gives your nervous system permission.'
+                })
+            },
+            {
+                label: 'Tension scan',
+                duration: 180,
+                subPhases: tensionScanParts.length,
+                render: (subIndex) => ({
+                    main: `<span class="body-part">${tensionScanParts[subIndex]}</span>Ask: <em>"Am I doing something here that I don't need to be doing?"</em>`,
+                    sub: 'If yes, don\'t fix it. Just stop doing it.<br>Subtracting effort, not adding relaxation.'
+                })
+            },
+            {
+                label: 'Breath without control',
+                duration: 300,
+                canEndEarly: true,
+                render: () => ({
+                    main: `Let the breath do whatever it does.<br><br>On each exhale:<br><span class="mantra">"Nothing to fix."</span>`,
+                    sub: 'If your mind jumps to planning—notice it, label it once, return to the exhale.'
+                })
+            },
+            {
+                label: 'Close intentionally',
+                duration: 30,
+                render: () => ({
+                    main: `Before standing up, ask:<br><br><em>"What feels 5% clearer than when I sat down?"</em>`,
+                    sub: ''
+                })
+            },
+            {
+                label: 'Complete',
+                duration: 0,
+                render: () => ({
+                    main: `Done.<br><br>Carry this forward.`,
+                    sub: ''
+                })
+            }
+        ];
+        
+        function updateProgress(remaining, total) {
+            if (total === 0) {
+                progressRing.style.display = 'none';
+                return;
+            }
+            progressRing.style.display = 'block';
+            const progress = remaining / total;
+            const offset = circumference * progress;
+            progressCircle.style.strokeDashoffset = offset;
+        }
+        
+        function formatTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            return `${m}:${s.toString().padStart(2, '0')}`;
+        }
+        
+        function renderPhase(fadeIn = true) {
+            const phase = phases[currentPhase];
+            const phaseContent = phase.render(tensionScanIndex);
+            
+            const labelEl = content.querySelector('.phase-label');
+            const mainEl = content.querySelector('.main-text');
+            const subEl = content.querySelector('.sub-text');
+            const timerEl = content.querySelector('.timer');
+            
+            if (fadeIn) {
+                content.classList.remove('visible');
+                content.classList.add('fading');
+                
+                setTimeout(() => {
+                    labelEl.textContent = phase.label;
+                    mainEl.innerHTML = phaseContent.main;
+                    subEl.innerHTML = phaseContent.sub;
+                    timerEl.textContent = phase.duration > 0 ? formatTime(timeRemaining) : '';
+                    
+                    content.classList.remove('fading');
+                    content.classList.add('visible');
+                }, 400);
+            } else {
+                timerEl.textContent = phase.duration > 0 ? formatTime(timeRemaining) : '';
+            }
+            
+            // Show tap hint for breath phase
+            if (phase.canEndEarly) {
+                tapHint.style.display = 'block';
+            } else {
+                tapHint.style.display = 'none';
+            }
+        }
+        
+        function startPhase(phaseIndex) {
+            currentPhase = phaseIndex;
+            const phase = phases[currentPhase];
+            
+            timeRemaining = phase.duration;
+            phaseDuration = phase.duration;
+            tensionScanIndex = 0;
+            canTapToContinue = phase.canEndEarly || false;
+            
+            updateProgress(timeRemaining, phaseDuration);
+            renderPhase(true);
+            
+            if (phase.duration > 0) {
+                timer = setInterval(tick, 1000);
+            }
+        }
+        
+        function tick() {
+            timeRemaining--;
+            
+            const phase = phases[currentPhase];
+            
+            // Handle tension scan sub-phases
+            if (phase.subPhases) {
+                const subPhaseDuration = phase.duration / phase.subPhases;
+                const elapsed = phaseDuration - timeRemaining;
+                const newSubIndex = Math.min(
+                    Math.floor(elapsed / subPhaseDuration),
+                    phase.subPhases - 1
+                );
+                
+                if (newSubIndex !== tensionScanIndex) {
+                    tensionScanIndex = newSubIndex;
+                    renderPhase(true);
+                }
+            }
+            
+            updateProgress(timeRemaining, phaseDuration);
+            
+            // Update timer display
+            const timerEl = content.querySelector('.timer');
+            timerEl.textContent = formatTime(timeRemaining);
+            
+            if (timeRemaining <= 0) {
+                clearInterval(timer);
+                timer = null;
+                nextPhase();
+            }
+        }
+        
+        function nextPhase() {
+            playBell();
+
+            if (currentPhase < phases.length - 1) {
+                startPhase(currentPhase + 1);
+            } else {
+                // End
+                releaseWakeLock();
+                updateProgress(0, 0);
+            }
+        }
+
+        // Affirmations functions
+        function selectRandomAffirmations() {
+            const shuffled = [...affirmations].sort(() => Math.random() - 0.5);
+            selectedAffirmations = shuffled.slice(0, 5);
+            currentAffirmationIndex = 0;
+        }
+
+        function showAffirmation(index) {
+            const labelEl = content.querySelector('.phase-label');
+            const mainEl = content.querySelector('.main-text');
+            const subEl = content.querySelector('.sub-text');
+            const timerEl = content.querySelector('.timer');
+
+            content.classList.remove('visible');
+            content.classList.add('fading');
+
+            setTimeout(() => {
+                labelEl.textContent = `${index + 1} of ${selectedAffirmations.length}`;
+                mainEl.innerHTML = `<div class="affirmation-text">${selectedAffirmations[index]}</div>`;
+                subEl.innerHTML = index < selectedAffirmations.length - 1
+                    ? 'Tap to continue'
+                    : 'Tap to finish';
+                timerEl.textContent = '';
+
+                content.classList.remove('fading');
+                content.classList.add('visible');
+            }, 400);
+
+            tapHint.style.display = 'block';
+        }
+
+        function startAffirmations() {
+            currentMode = 'affirmations';
+            backBtn.style.display = 'block';
+            muteBtn.style.display = 'none';
+            selectRandomAffirmations();
+            showAffirmation(0);
+        }
+
+        function endAffirmations() {
+            currentMode = null;
+            backBtn.style.display = 'none';
+            tapHint.style.display = 'none';
+            showModeSelection();
+        }
+
+        // Actions functions
+        function selectRandomAction() {
+            const randomIndex = Math.floor(Math.random() * actions.length);
+            currentAction = actions[randomIndex];
+            actionCompleted = false;
+        }
+
+        function showAction() {
+            const labelEl = content.querySelector('.phase-label');
+            const mainEl = content.querySelector('.main-text');
+            const subEl = content.querySelector('.sub-text');
+            const timerEl = content.querySelector('.timer');
+
+            content.classList.remove('visible');
+            content.classList.add('fading');
+
+            setTimeout(() => {
+                labelEl.textContent = currentAction.category;
+                mainEl.innerHTML = `<div class="action-text">${currentAction.text}</div>`;
+                subEl.innerHTML = `
+                    <div class="action-buttons">
+                        <button class="action-btn primary" data-action="done">I did it</button>
+                        <button class="action-btn" data-action="different">Different one</button>
+                    </div>
+                `;
+                timerEl.textContent = '';
+
+                content.classList.remove('fading');
+                content.classList.add('visible');
+            }, 400);
+
+            tapHint.style.display = 'none';
+        }
+
+        function showActionComplete() {
+            const labelEl = content.querySelector('.phase-label');
+            const mainEl = content.querySelector('.main-text');
+            const subEl = content.querySelector('.sub-text');
+            const timerEl = content.querySelector('.timer');
+
+            content.classList.remove('visible');
+            content.classList.add('fading');
+
+            setTimeout(() => {
+                labelEl.textContent = '';
+                mainEl.innerHTML = 'Nice work.';
+                subEl.innerHTML = `
+                    <div class="action-buttons">
+                        <button class="action-btn primary" data-action="another">Another</button>
+                        <button class="action-btn" data-action="finish">Finish</button>
+                    </div>
+                `;
+                timerEl.textContent = '';
+
+                content.classList.remove('fading');
+                content.classList.add('visible');
+            }, 400);
+        }
+
+        function startActions() {
+            currentMode = 'actions';
+            backBtn.style.display = 'block';
+            muteBtn.style.display = 'none';
+            selectRandomAction();
+            showAction();
+        }
+
+        function endActions() {
+            currentMode = null;
+            backBtn.style.display = 'none';
+            showModeSelection();
+        }
+
+        // Mode selection
+        function showModeSelection() {
+            currentMode = null;
+            backBtn.style.display = 'none';
+            muteBtn.style.display = 'block';
+
+            const labelEl = content.querySelector('.phase-label');
+            const mainEl = content.querySelector('.main-text');
+            const subEl = content.querySelector('.sub-text');
+            const timerEl = content.querySelector('.timer');
+
+            content.classList.remove('visible');
+            content.classList.add('fading');
+
+            setTimeout(() => {
+                labelEl.textContent = '';
+                mainEl.innerHTML = 'Choose your practice';
+                subEl.innerHTML = `
+                    <div class="mode-selection">
+                        <button class="mode-btn" data-mode="meditation">Meditation</button>
+                        <button class="mode-btn" data-mode="affirmations">Affirmations</button>
+                        <button class="mode-btn" data-mode="actions">Do Something Good</button>
+                    </div>
+                `;
+                timerEl.textContent = '';
+
+                content.classList.remove('fading');
+                content.classList.add('visible');
+            }, 400);
+        }
+
+        function startMeditation() {
+            currentMode = 'meditation';
+            backBtn.style.display = 'block';
+            initAudio();
+            requestWakeLock();
+            playBell();
+            startPhase(0);
+        }
+
+        function endMeditation() {
+            currentMode = null;
+            backBtn.style.display = 'none';
+            releaseWakeLock();
+            updateProgress(0, 0);
+            tapHint.style.display = 'none';
+            showModeSelection();
+        }
+
+        // Back button handler
+        backBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+
+            if (currentMode === 'meditation') {
+                if (timer) {
+                    clearInterval(timer);
+                    timer = null;
+                }
+                currentPhase = -1;
+                endMeditation();
+            } else if (currentMode === 'affirmations') {
+                endAffirmations();
+            } else if (currentMode === 'actions') {
+                endActions();
+            }
+        });
+
+        function handleTap(e) {
+            // Check if a mode button was clicked
+            const modeBtn = e.target.closest('.mode-btn');
+            if (modeBtn && currentMode === null) {
+                const mode = modeBtn.dataset.mode;
+                if (mode === 'meditation') {
+                    startMeditation();
+                } else if (mode === 'affirmations') {
+                    startAffirmations();
+                } else if (mode === 'actions') {
+                    startActions();
+                }
+                return;
+            }
+
+            // Check if an action button was clicked
+            const actionBtn = e.target.closest('.action-btn');
+            if (actionBtn && currentMode === 'actions') {
+                const action = actionBtn.dataset.action;
+                if (action === 'done') {
+                    showActionComplete();
+                } else if (action === 'different') {
+                    selectRandomAction();
+                    showAction();
+                } else if (action === 'another') {
+                    selectRandomAction();
+                    showAction();
+                } else if (action === 'finish') {
+                    endActions();
+                }
+                return;
+            }
+
+            // Mode selection - don't handle taps
+            if (currentMode === null) {
+                return;
+            }
+
+            // Affirmations mode
+            if (currentMode === 'affirmations') {
+                if (currentAffirmationIndex < selectedAffirmations.length - 1) {
+                    currentAffirmationIndex++;
+                    showAffirmation(currentAffirmationIndex);
+                } else {
+                    endAffirmations();
+                }
+                return;
+            }
+
+            // Meditation mode
+            if (currentMode === 'meditation') {
+                if (canTapToContinue && timer) {
+                    // End current phase early
+                    clearInterval(timer);
+                    timer = null;
+                    nextPhase();
+                } else if (currentPhase === phases.length - 1) {
+                    // End meditation
+                    currentPhase = -1;
+                    endMeditation();
+                }
+            }
+        }
+
+        document.body.addEventListener('click', handleTap);
+        document.body.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            handleTap(e);
+        });
+        
+        // Handle visibility change for wake lock
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && currentPhase >= 0 && currentPhase < phases.length - 1) {
+                await requestWakeLock();
+            }
+        });
+
+        // Initialize mode selection on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            showModeSelection();
+        });
+    </script>
+</body>
+</html>
